@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Materiallar Hisobi — Simulyator</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#0f1729;--card:#1a2540;--card2:#1e2d4f;--accent:#00d4aa;--accent2:#7c5cfc;
+--accent3:#ff6b6b;--gold:#ffd700;--text:#e8eaf6;--textdim:#8892b0;--green:#00e676;
+--red:#ff5252;--orange:#ffab40;--blue:#448aff;--radius:16px;
+}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.app{max-width:1100px;margin:0 auto;padding:20px}
+
+/* NAV */
+.nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:30px;position:sticky;top:0;z-index:100;background:var(--bg);padding:14px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.nav-btn{padding:10px 18px;border:2px solid rgba(255,255,255,.1);background:transparent;color:var(--textdim);border-radius:30px;cursor:pointer;font-family:inherit;font-weight:700;font-size:13px;transition:.3s;white-space:nowrap}
+.nav-btn:hover{border-color:var(--accent);color:var(--accent)}
+.nav-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:0 4px 20px rgba(0,212,170,.3)}
+
+/* HEADER */
+.header{text-align:center;padding:40px 20px 30px}
+.header h1{font-size:clamp(28px,5vw,42px);font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+.header p{color:var(--textdim);font-size:15px}
+.brand{display:inline-block;margin-top:12px;padding:6px 16px;background:linear-gradient(135deg,var(--accent2),var(--accent));border-radius:20px;font-size:12px;font-weight:800;color:#fff;letter-spacing:1px}
+
+/* SECTIONS */
+.section{display:none;animation:fadeUp .5s ease}
+.section.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* INFOGRAFIKA */
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-top:20px}
+.info-card{background:var(--card);border-radius:var(--radius);padding:24px;border-left:4px solid var(--accent);transition:.3s}
+.info-card:hover{transform:translateY(-4px);box-shadow:0 8px 30px rgba(0,212,170,.15)}
+.info-card h3{color:var(--accent);font-size:17px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.info-card p,.info-card li{font-size:14px;line-height:1.7;color:var(--textdim)}
+.info-card ul{list-style:none;padding:0}
+.info-card li::before{content:"▸ ";color:var(--accent)}
+.info-card.highlight{border-left-color:var(--accent2)}
+.info-card.warn{border-left-color:var(--orange)}
+.info-card.special{border-left-color:var(--gold)}
+.info-badge{display:inline-block;padding:3px 10px;border-radius:8px;font-size:12px;font-weight:700;background:rgba(0,212,170,.15);color:var(--accent);margin:2px}
+.info-badge.dt{background:rgba(124,92,252,.15);color:var(--accent2)}
+.info-badge.kr{background:rgba(255,107,107,.15);color:var(--accent3)}
+.info-title{text-align:center;font-size:clamp(22px,4vw,30px);font-weight:900;color:var(--accent);margin:10px 0 6px}
+.info-subtitle{text-align:center;color:var(--textdim);font-size:14px;margin-bottom:20px}
+
+.schyot-table{width:100%;border-collapse:separate;border-spacing:0;margin:15px 0;border-radius:12px;overflow:hidden;font-size:13px}
+.schyot-table th{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;padding:12px;font-weight:700;text-align:center}
+.schyot-table td{background:var(--card2);padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.05);text-align:center}
+.schyot-table tr:last-child td{border-bottom:none}
+.schyot-table td:first-child{text-align:left;font-weight:600}
+
+/* FLASHCARDS */
+.flash-container{display:flex;flex-direction:column;align-items:center;gap:20px;margin-top:20px}
+.flashcard{width:100%;max-width:550px;min-height:250px;perspective:1000px;cursor:pointer}
+.flashcard-inner{width:100%;min-height:250px;position:relative;transform-style:preserve-3d;transition:.6s}
+.flashcard.flipped .flashcard-inner{transform:rotateY(180deg)}
+.flashcard-front,.flashcard-back{position:absolute;width:100%;min-height:250px;backface-visibility:hidden;border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center}
+.flashcard-front{background:linear-gradient(135deg,var(--card),var(--card2));border:2px solid rgba(124,92,252,.3)}
+.flashcard-back{background:linear-gradient(135deg,rgba(0,212,170,.1),rgba(124,92,252,.1));border:2px solid var(--accent);transform:rotateY(180deg)}
+.flashcard-front h3{font-size:20px;color:var(--accent2);margin-bottom:10px}
+.flashcard-front p{font-size:14px;color:var(--textdim)}
+.flashcard-back p{font-size:15px;color:var(--text);line-height:1.7}
+.flash-nav{display:flex;gap:12px;align-items:center}
+.flash-btn{padding:10px 24px;border:none;border-radius:30px;cursor:pointer;font-family:inherit;font-weight:700;font-size:14px;transition:.3s}
+.flash-prev,.flash-next{background:var(--card);color:var(--text);border:2px solid rgba(255,255,255,.1)}
+.flash-prev:hover,.flash-next:hover{border-color:var(--accent)}
+.flash-counter{color:var(--textdim);font-weight:700;font-size:15px}
+.flash-hint{color:var(--textdim);font-size:13px;margin-top:-8px}
+
+/* GAME */
+.game-area{max-width:700px;margin:20px auto;text-align:center}
+.game-hud{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:var(--card);border-radius:var(--radius);margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.game-stat{font-size:14px;color:var(--textdim);font-weight:700}
+.game-stat span{color:var(--accent);font-size:18px}
+.timer-bar{width:100%;height:6px;background:var(--card2);border-radius:3px;margin:12px 0;overflow:hidden}
+.timer-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:3px;transition:width .1s linear}
+.timer-fill.warning{background:linear-gradient(90deg,var(--orange),var(--accent3))}
+.game-question{background:var(--card);border-radius:var(--radius);padding:30px;margin-bottom:20px}
+.game-question h3{font-size:17px;line-height:1.6;margin-bottom:6px}
+.game-question .q-num{color:var(--accent2);font-size:13px;font-weight:700;margin-bottom:8px}
+.game-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.game-opt{padding:16px;border:2px solid rgba(255,255,255,.1);background:var(--card2);border-radius:12px;cursor:pointer;font-family:inherit;font-weight:700;font-size:14px;color:var(--text);transition:.3s;text-align:center}
+.game-opt:hover{border-color:var(--accent);transform:scale(1.02)}
+.game-opt.correct{border-color:var(--green);background:rgba(0,230,118,.12);color:var(--green);animation:pulse .4s}
+.game-opt.wrong{border-color:var(--red);background:rgba(255,82,82,.12);color:var(--red);animation:shake .4s}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.game-start-btn{padding:16px 40px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:30px;cursor:pointer;font-family:inherit;font-weight:800;font-size:18px;transition:.3s;margin:20px 0}
+.game-start-btn:hover{transform:scale(1.05);box-shadow:0 6px 30px rgba(0,212,170,.4)}
+.game-result{background:var(--card);border-radius:var(--radius);padding:30px;text-align:center}
+.game-result h2{font-size:28px;margin-bottom:10px}
+.game-result .score-big{font-size:60px;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+
+/* TESTS */
+.test-area{max-width:750px;margin:20px auto}
+.test-q{background:var(--card);border-radius:var(--radius);padding:24px;margin-bottom:16px}
+.test-q h4{font-size:15px;line-height:1.6;margin-bottom:14px;color:var(--text)}
+.test-q .q-label{display:inline-block;padding:3px 10px;border-radius:8px;font-size:12px;font-weight:700;background:rgba(124,92,252,.15);color:var(--accent2);margin-bottom:8px}
+.test-opts{display:flex;flex-direction:column;gap:8px}
+.test-opt{display:flex;align-items:center;gap:10px;padding:12px 16px;border:2px solid rgba(255,255,255,.08);background:var(--card2);border-radius:10px;cursor:pointer;transition:.3s;font-size:14px}
+.test-opt:hover{border-color:var(--accent)}
+.test-opt.selected{border-color:var(--accent2);background:rgba(124,92,252,.1)}
+.test-opt.correct-show{border-color:var(--green);background:rgba(0,230,118,.1)}
+.test-opt.wrong-show{border-color:var(--red);background:rgba(255,82,82,.1)}
+.test-opt input{display:none}
+.test-opt .radio{width:20px;height:20px;border:2px solid rgba(255,255,255,.2);border-radius:50%;flex-shrink:0;position:relative;transition:.3s}
+.test-opt.selected .radio{border-color:var(--accent2)}
+.test-opt.selected .radio::after{content:'';position:absolute;top:4px;left:4px;width:8px;height:8px;background:var(--accent2);border-radius:50%}
+.test-check-btn{display:block;margin:20px auto;padding:14px 40px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:30px;cursor:pointer;font-family:inherit;font-weight:800;font-size:16px;transition:.3s}
+.test-check-btn:hover{transform:scale(1.04)}
+.test-result-box{background:var(--card);border-radius:var(--radius);padding:24px;margin-top:20px;text-align:center}
+.test-result-box h3{margin-bottom:10px}
+.explanation{margin-top:10px;padding:10px 14px;background:rgba(0,212,170,.08);border-radius:10px;font-size:13px;color:var(--accent);border-left:3px solid var(--accent);text-align:left;line-height:1.6}
+
+/* FIREWORKS */
+.fireworks-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+.game-opts{grid-template-columns:1fr}
+.nav-btn{padding:8px 12px;font-size:11px}
+.info-grid{grid-template-columns:1fr}
+.header h1{font-size:24px}
+}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--card2);border-radius:4px}
+
+.volume-btn{position:fixed;bottom:20px;right:20px;width:48px;height:48px;border-radius:50%;background:var(--card);border:2px solid rgba(255,255,255,.1);color:var(--text);cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center;z-index:200;transition:.3s}
+.volume-btn:hover{border-color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="header">
+<h1>📦 Materiallar Hisobi</h1>
+<p>Interaktiv o'quv simulyatori — nazariya, mashqlar va testlar</p>
+<div class="brand">FAXR MADAD KONSALT — Buxgalteriya Maktabi</div>
+</div>
+
+<nav class="nav">
+<button class="nav-btn active" onclick="showSection('infografika')">📊 Infografika</button>
+<button class="nav-btn" onclick="showSection('fleshkarta')">🃏 Fleshkartalar</button>
+<button class="nav-btn" onclick="showSection('game')">🎮 Debet yoki Kredit</button>
+<button class="nav-btn" onclick="showSection('test1')">📝 Test: Nazariya</button>
+<button class="nav-btn" onclick="showSection('test2')">🧠 Test: Tahliliy</button>
+<button class="nav-btn" onclick="showSection('test3')">📒 Test: Provodkalar</button>
+</nav>
+
+<!-- ==================== INFOGRAFIKA ==================== -->
+<div class="section active" id="infografika">
+<div class="info-title">Materiallar hisobi — asosiy tushunchalar</div>
+<div class="info-subtitle">0200 guruh schyotlari va buxgalteriya o'tkazmalari</div>
+
+<div class="info-grid">
+<div class="info-card">
+<h3>📋 Materiallar nima?</h3>
+<p>Materiallar — ishlab chiqarish jarayonida yoki xizmatlar ko'rsatishda foydalaniladigan xom ashyo, yarim tayyor mahsulotlar, yoqilg'i, ehtiyot qismlar, idish va boshqa moddiy boyliklardir. Ular tovar-moddiy zaxiralar (TMZ) tarkibiga kiradi.</p>
+</div>
+
+<div class="info-card highlight">
+<h3>🗂 Materiallar tasnifi</h3>
+<ul>
+<li><span class="info-badge">1010</span> Xom ashyo va materiallar</li>
+<li><span class="info-badge">1020</span> Yarim tayyor mahsulotlar</li>
+<li><span class="info-badge">1030</span> Yoqilg'i</li>
+<li><span class="info-badge">1040</span> Ehtiyot qismlar</li>
+<li><span class="info-badge">1050</span> Qurilish materiallari</li>
+<li><span class="info-badge">1060</span> Idish va idishbop materiallar</li>
+<li><span class="info-badge">1070</span> Qayta ishlashga berilgan materiallar</li>
+<li><span class="info-badge">1080</span> Inventar va xo'jalik anjomlari</li>
+<li><span class="info-badge">1090</span> Boshqa materiallar</li>
+</ul>
+</div>
+
+<div class="info-card warn">
+<h3>💰 Materiallar tannarxiga kiritiladi</h3>
+<ul>
+<li>Yetkazib beruvchiga to'langan summa (QQS chegiriladi)</li>
+<li>Transport-tayyorlov xarajatlari (TTX)</li>
+<li>Bojxona to'lovlari (import qilinganda)</li>
+<li>Qo'shimcha ishlov berish xarajatlari</li>
+<li>Vositachilik xarajatlari</li>
+</ul>
+</div>
+
+<div class="info-card special">
+<h3>📏 TMZ baholash usullari</h3>
+<ul>
+<li>Har bir birlik tannarxi bo'yicha</li>
+<li>O'rtacha qiymat bo'yicha (AVECO)</li>
+<li>FIFO usuli (birinchi kelgan — birinchi ketadi)</li>
+</ul>
+<p style="margin-top:8px;font-size:13px">Har bir guruh uchun faqat bitta usul — hisob siyosatida qayd etiladi.</p>
+</div>
+
+<div class="info-card">
+<h3>📥 Materiallar kelib tushish yo'llari</h3>
+<ul>
+<li>Yetkazib beruvchidan xarid qilish</li>
+<li>Hisobdor shaxs orqali xarid</li>
+<li>Tekinga (hadya) olish</li>
+<li>Ustav fondiga hissa sifatida olish</li>
+<li>Korxona o'zi ishlab chiqarish</li>
+<li>Inventarizatsiya natijasida ortiqcha</li>
+</ul>
+</div>
+
+<div class="info-card highlight">
+<h3>📤 Materiallar chiqib ketish yo'llari</h3>
+<ul>
+<li>Ishlab chiqarishga berish</li>
+<li>Oldi-sotdi shartnomasi bilan sotish</li>
+<li>Bepul (hadya) berish</li>
+<li>Ustav fondiga hissa sifatida berish</li>
+<li>Qarz shartnomasi bo'yicha berish</li>
+<li>Ayirboshlash shartnomasi bo'yicha</li>
+<li>Yaroqsizligi sababli hisobdan chiqarish</li>
+</ul>
+</div>
+</div>
+
+<div class="info-title" style="margin-top:30px">Asosiy buxgalteriya o'tkazmalari</div>
+<div class="info-subtitle">Materiallar kelib tushishi va chiqib ketishi</div>
+
+<table class="schyot-table">
+<tr><th>Xo'jalik operatsiyasi</th><th>Debet</th><th>Kredit</th></tr>
+<tr><td>Yetkazib beruvchidan materiallar olindi</td><td class="info-badge dt">1000</td><td class="info-badge kr">6010</td></tr>
+<tr><td>Xaridda QQS hisobga olindi</td><td class="info-badge dt">4410</td><td class="info-badge kr">6010</td></tr>
+<tr><td>Hisobdor shaxs orqali materiallar olindi</td><td class="info-badge dt">1000</td><td class="info-badge kr">4790</td></tr>
+<tr><td>Tekinga (hadya) materiallar olindi</td><td class="info-badge dt">1000</td><td class="info-badge kr">9390</td></tr>
+<tr><td>Ustav fondiga hissa sifatida olindi</td><td class="info-badge dt">1000</td><td class="info-badge kr">4610</td></tr>
+<tr><td>Inventarizatsiyada ortiqcha aniqlandi</td><td class="info-badge dt">1000</td><td class="info-badge kr">9390</td></tr>
+<tr><td>Ishlab chiqarishga materiallar berildi</td><td class="info-badge dt">2010</td><td class="info-badge kr">1000</td></tr>
+<tr><td>Umum ishlab chiqarish uchun berildi</td><td class="info-badge dt">2510</td><td class="info-badge kr">1000</td></tr>
+<tr><td>Materiallar sotildi (balans qiymati)</td><td class="info-badge dt">9220</td><td class="info-badge kr">1000</td></tr>
+<tr><td>Sotishdan tushum aks ettirildi</td><td class="info-badge dt">4010</td><td class="info-badge kr">9220</td></tr>
+<tr><td>Sotishda QQS hisoblandi</td><td class="info-badge dt">4010</td><td class="info-badge kr">6410</td></tr>
+<tr><td>Materiallar bepul berildi</td><td class="info-badge dt">9220</td><td class="info-badge kr">1080</td></tr>
+<tr><td>Bepul berishda QQS hisoblandi</td><td class="info-badge dt">9220</td><td class="info-badge kr">6410</td></tr>
+<tr><td>Bepul berishdan zarar aks ettirildi</td><td class="info-badge dt">9430</td><td class="info-badge kr">9220</td></tr>
+<tr><td>Ustav fondiga hissa sifatida berildi (balans)</td><td class="info-badge dt">9220</td><td class="info-badge kr">1000</td></tr>
+<tr><td>Ustav fondiga hissa aks ettirildi</td><td class="info-badge dt">0600</td><td class="info-badge kr">9220</td></tr>
+<tr><td>Qarz shartnomasi bilan materiallar berildi</td><td class="info-badge dt">5830</td><td class="info-badge kr">9220</td></tr>
+<tr><td>Yaroqsiz materiallar hisobdan chiqarildi</td><td class="info-badge dt">9430</td><td class="info-badge kr">1000</td></tr>
+<tr><td>Kamomad aybdor shaxsga yozildi</td><td class="info-badge dt">4730</td><td class="info-badge kr">5910</td></tr>
+</table>
+
+<div style="text-align:center;margin-top:20px">
+<div class="brand">FAXR MADAD KONSALT — Buxgalteriya Maktabi</div>
+</div>
+</div>
+
+<!-- ==================== FLESHKARTALAR ==================== -->
+<div class="section" id="fleshkarta">
+<div class="info-title">Fleshkartalar</div>
+<div class="info-subtitle">Kartani bosing — javob ko'rinadi</div>
+<div class="flash-container">
+<div class="flashcard" id="flashcard" onclick="toggleFlash()">
+<div class="flashcard-inner">
+<div class="flashcard-front">
+<h3 id="flash-q-text">Savol</h3>
+<p id="flash-q-sub"></p>
+<p style="margin-top:16px;font-size:12px;color:var(--accent)">👆 Javobni ko'rish uchun bosing</p>
+</div>
+<div class="flashcard-back">
+<p id="flash-a-text">Javob</p>
+</div>
+</div>
+</div>
+<div class="flash-nav">
+<button class="flash-btn flash-prev" onclick="prevFlash()">◀ Oldingi</button>
+<span class="flash-counter" id="flash-counter">1/15</span>
+<button class="flash-btn flash-next" onclick="nextFlash()">Keyingi ▶</button>
+</div>
+<div class="flash-hint">Jami 15 ta karta</div>
+</div>
+</div>
+
+<!-- ==================== GAME ==================== -->
+<div class="section" id="game">
+<div class="info-title">🎮 Debetmi yoki Kreditmi?</div>
+<div class="info-subtitle">Xo'jalik operatsiyasi uchun to'g'ri schyotni tanlang!</div>
+<div class="game-area" id="game-area">
+<div id="game-start-screen" style="text-align:center;padding:30px">
+<p style="color:var(--textdim);font-size:15px;margin-bottom:10px">20 ta savol · Har biriga 15 soniya · Musiqa bilan</p>
+<p style="color:var(--textdim);font-size:14px;margin-bottom:20px">Operatsiyada 1000 guruh schyoti <b>debet</b>mi yoki <b>kredit</b>mi — tanlang!</p>
+<button class="game-start-btn" onclick="startGame()">🚀 Boshlash</button>
+</div>
+<div id="game-play" style="display:none">
+<div class="game-hud">
+<div class="game-stat">Savol: <span id="g-qnum">1</span>/20</div>
+<div class="game-stat">✅ <span id="g-correct">0</span></div>
+<div class="game-stat">❌ <span id="g-wrong">0</span></div>
+<div class="game-stat">⏱ <span id="g-timer">15</span>s</div>
+</div>
+<div class="timer-bar"><div class="timer-fill" id="timer-fill"></div></div>
+<div class="game-question">
+<div class="q-num" id="g-q-label"></div>
+<h3 id="g-q-text"></h3>
+</div>
+<div class="game-opts" id="g-opts"></div>
+</div>
+<div id="game-result" style="display:none"></div>
+</div>
+</div>
+
+<!-- ==================== TEST 1 ==================== -->
+<div class="section" id="test1">
+<div class="info-title">📝 Test: Nazariy savollar</div>
+<div class="info-subtitle">10 ta savol — materiallar hisobi nazariyasi</div>
+<div class="test-area" id="test1-area"></div>
+<button class="test-check-btn" onclick="checkTest('test1')">✅ Tekshirish</button>
+<div id="test1-result"></div>
+</div>
+
+<!-- ==================== TEST 2 ==================== -->
+<div class="section" id="test2">
+<div class="info-title">🧠 Test: Tahliliy savollar</div>
+<div class="info-subtitle">10 ta savol — xatolarni toping va tahlil qiling</div>
+<div class="test-area" id="test2-area"></div>
+<button class="test-check-btn" onclick="checkTest('test2')">✅ Tekshirish</button>
+<div id="test2-result"></div>
+</div>
+
+<!-- ==================== TEST 3 ==================== -->
+<div class="section" id="test3">
+<div class="info-title">📒 Test: Buxgalteriya o'tkazmalari</div>
+<div class="info-subtitle">10 ta savol — schyotlar korrespondensiyasi</div>
+<div class="test-area" id="test3-area"></div>
+<button class="test-check-btn" onclick="checkTest('test3')">✅ Tekshirish</button>
+<div id="test3-result"></div>
+<div style="text-align:center;margin-top:30px">
+<div class="brand">FAXR MADAD KONSALT — Buxgalteriya Maktabi</div>
+</div>
+</div>
+</div>
+
+<canvas class="fireworks-canvas" id="fireworksCanvas"></canvas>
+
+<button class="volume-btn" id="volBtn" onclick="toggleMute()">🔊</button>
+
+<script>
+// ===================== AUDIO =====================
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+let muted = false;
+
+function ensureAudio(){if(!audioCtx) audioCtx = new AudioCtx();}
+
+function playTone(freq, dur, type='sine', vol=0.15){
+  if(muted) return;
+  ensureAudio();
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = type;
+  o.frequency.value = freq;
+  g.gain.value = vol;
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(); o.stop(audioCtx.currentTime + dur);
+}
+
+function playCorrectSound(){
+  playTone(523,0.12,'sine',0.12);
+  setTimeout(()=>playTone(659,0.12,'sine',0.12),80);
+  setTimeout(()=>playTone(784,0.15,'sine',0.15),160);
+  setTimeout(()=>playTone(1047,0.25,'sine',0.12),240);
+}
+
+function playWrongSound(){
+  playTone(300,0.2,'sawtooth',0.1);
+  setTimeout(()=>playTone(200,0.3,'sawtooth',0.1),150);
+}
+
+function playTickSound(){
+  playTone(800,0.05,'sine',0.05);
+}
+
+function playTimerWarning(){
+  playTone(440,0.1,'square',0.08);
+}
+
+function playVictoryMusic(){
+  const notes=[523,659,784,1047,784,1047,1319];
+  notes.forEach((n,i)=>setTimeout(()=>playTone(n,0.2,'sine',0.1),i*120));
+}
+
+function playGameBgTick(){
+  if(muted) return;
+  ensureAudio();
+  playTone(200,0.03,'sine',0.02);
+}
+
+function toggleMute(){
+  muted=!muted;
+  document.getElementById('volBtn').textContent=muted?'🔇':'🔊';
+}
+
+// ===================== FIREWORKS =====================
+const fwCanvas = document.getElementById('fireworksCanvas');
+const fwCtx = fwCanvas.getContext('2d');
+let particles = [];
+let fwAnim = null;
+
+function resizeFw(){fwCanvas.width=window.innerWidth;fwCanvas.height=window.innerHeight}
+window.addEventListener('resize',resizeFw); resizeFw();
+
+function launchFireworks(){
+  particles=[];
+  for(let b=0;b<6;b++){
+    setTimeout(()=>{
+      const cx=Math.random()*fwCanvas.width;
+      const cy=Math.random()*fwCanvas.height*0.5+50;
+      const clr=`hsl(${Math.random()*360},100%,60%)`;
+      for(let i=0;i<40;i++){
+        const angle=Math.random()*Math.PI*2;
+        const speed=Math.random()*4+2;
+        particles.push({x:cx,y:cy,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:1,clr,size:Math.random()*3+1});
+      }
+    },b*300);
+  }
+  if(!fwAnim) animateFw();
+  setTimeout(()=>{particles=[];cancelAnimationFrame(fwAnim);fwAnim=null;fwCtx.clearRect(0,0,fwCanvas.width,fwCanvas.height)},3000);
+}
+
+function animateFw(){
+  fwCtx.clearRect(0,0,fwCanvas.width,fwCanvas.height);
+  particles.forEach(p=>{
+    p.x+=p.vx; p.y+=p.vy; p.vy+=0.06; p.life-=0.015;
+    if(p.life>0){
+      fwCtx.beginPath();fwCtx.arc(p.x,p.y,p.size*p.life,0,Math.PI*2);
+      fwCtx.fillStyle=p.clr;fwCtx.globalAlpha=p.life;fwCtx.fill();fwCtx.globalAlpha=1;
+    }
+  });
+  particles=particles.filter(p=>p.life>0);
+  fwAnim=requestAnimationFrame(animateFw);
+}
+
+// ===================== NAVIGATION =====================
+function showSection(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach((b,i)=>{
+    b.classList.remove('active');
+    if(b.getAttribute('onclick').includes(id)) b.classList.add('active');
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ===================== FLASHCARDS =====================
+const flashcards = [
+  {q:"Materiallar nima?", sub:"Asosiy tushuncha", a:"Materiallar — ishlab chiqarish jarayonida foydalaniladigan xom ashyo, yarim tayyor mahsulotlar, yoqilg'i, ehtiyot qismlar va boshqa moddiy boyliklardir. Ular TMZ tarkibiga kiradi."},
+  {q:"1000 guruh schyotlari nima uchun?", sub:"Schyotlar rejasi", a:"1000 guruh schyotlari materiallarni hisobga olish uchun mo'ljallangan. 1010-xom ashyo, 1020-yarim tayyor, 1030-yoqilg'i, 1040-ehtiyot qismlar, 1050-qurilish materiallari, 1060-idish, 1070-qayta ishlashga berilgan, 1080-inventar, 1090-boshqa materiallar."},
+  {q:"Materiallar tannarxiga nimalar kiradi?", sub:"Baholash", a:"Yetkazib beruvchiga to'langan summa (QQSsiz), transport-tayyorlov xarajatlari, bojxona to'lovlari, qo'shimcha ishlov berish va vositachilik xarajatlari kiritiladi."},
+  {q:"FIFO usuli qanday ishlaydi?", sub:"Baholash usullari", a:"FIFO (First In — First Out) — birinchi kelib tushgan materiallar birinchi bo'lib hisobdan chiqariladi. Ya'ni eng eski xaridlar qiymati birinchi sarflanadi."},
+  {q:"AVECO usuli nima?", sub:"Baholash usullari", a:"O'rtacha qiymat usuli. Har bir birlik qiymati — davr boshidagi va davr mobaynida xarid qilingan materiallarning o'rtacha hisoblangan qiymatidan aniqlanadi."},
+  {q:"9220 schyoti nima uchun ishlatiladi?", sub:"Schyotlar", a:"9220 — «Boshqa aktivlarning chiqib ketishi» schyoti. Materiallar sotilganda, bepul berilganda, ustav fondiga berilganda, qarz shartnomasi bo'yicha berilganda ishlatiladi."},
+  {q:"Materiallar sotilganda qanday provodka?", sub:"O'tkazmalar", a:"Dt 9220 — Kt 1000 (balans qiymati hisobdan chiqarildi), Dt 4010 — Kt 9220 (tushum), Dt 4010 — Kt 6410 (QQS hisoblandi). Natija: foyda — Kt 9320, zarar — Dt 9430."},
+  {q:"Kirim orderi nima?", sub:"Hujjatlar", a:"Materiallar omborga qabul qilinganda rasmiylashtiriladigan hujjat. Har bir kelib tushishga alohida yoziladi. Shakli korxona tomonidan belgilanadi va hisob siyosatiga kiritiladi."},
+  {q:"1510 schyoti qachon ishlatiladi?", sub:"Schyotlar", a:"1510 — «Materiallarni tayyorlash va xarid qilish» schyoti transport-tayyorlov xarajatlarini alohida hisobga olish uchun ishlatiladi. Uning debetida materiallarning haqiqiy tannarxi aks etadi."},
+  {q:"1610 schyotining vazifasi nima?", sub:"Schyotlar", a:"1610 — «Materiallar qiymatidagi farqlar» schyoti. Materiallarning hisob narxi bilan haqiqiy tannarxi orasidagi farqni hisobga oladi. Oy oxirida farqlar xarajat schyotlariga taqsimlanadi."},
+  {q:"Materiallar bepul berilsa nima bo'ladi?", sub:"Chiqib ketish", a:"Dt 9220 — Kt 1080 (balans qiymati), Dt 9220 — Kt 6410 (QQS hisoblandi), Dt 9430 — Kt 9220 (zarar). Bepul berishda foyda bo'lmaydi, faqat zarar yuzaga keladi."},
+  {q:"Limit-zabor kartasi nima?", sub:"Hujjatlar", a:"Ishlab chiqarishga materiallarni muntazam berishda ishlatiladigan hujjat. Unda bir oyga beriladigan limitlar oldindan yoziladi. Ikki nusxada: biri sexga, biri omborga beriladi."},
+  {q:"TTX o'rtacha foizi qanday hisoblanadi?", sub:"Transport xarajatlari", a:"TTX o'rtacha foizi = (Davr boshi TTX qoldig'i + Davrdagi TTX) / (Davr boshi TMZ qoldig'i + Davrdagi TMZ kelib tushishi) x 100%. Natija chiqib ketgan materiallar qiymatiga ko'paytiriladi."},
+  {q:"Qarz shartnomasi bilan materiallar berilsa?", sub:"Chiqib ketish", a:"Dt 9220 — Kt 1000 (balans qiymati), Dt 5830 — Kt 9220 (12 oygacha qarz), Dt 9220 — Kt 6410 (QQS), foyda bo'lsa Kt 9320, zarar bo'lsa Dt 9430."},
+  {q:"Inventarizatsiyada kamomad topilsa?", sub:"Inventarizatsiya", a:"Kamomad summasi 5910 schyotiga yoziladi. Aybdor topilsa Dt 4730 — Kt 5910 (undirish). Aybdor topilmasa Dt 9430 — Kt 5910 (zarar sifatida hisobdan chiqariladi)."}
+];
+
+let flashIdx = 0;
+function renderFlash(){
+  const f=flashcards[flashIdx];
+  document.getElementById('flash-q-text').textContent=f.q;
+  document.getElementById('flash-q-sub').textContent=f.sub;
+  document.getElementById('flash-a-text').textContent=f.a;
+  document.getElementById('flash-counter').textContent=(flashIdx+1)+'/'+flashcards.length;
+  document.getElementById('flashcard').classList.remove('flipped');
+}
+function toggleFlash(){document.getElementById('flashcard').classList.toggle('flipped')}
+function nextFlash(){flashIdx=(flashIdx+1)%flashcards.length;renderFlash()}
+function prevFlash(){flashIdx=(flashIdx-1+flashcards.length)%flashcards.length;renderFlash()}
+renderFlash();
+
+// ===================== GAME =====================
+const gameQuestions = [
+  {q:"Yetkazib beruvchidan materiallar xarid qilindi. 1000 schyoti qaysi tomonda?", opts:["Dt 1000, Kt 6010","Kt 1000, Dt 6010","Dt 1000, Kt 5110","Kt 1000, Dt 4010"], correct:0},
+  {q:"Ishlab chiqarishga materiallar berildi. 1000 schyoti qaysi tomonda?",opts:["Dt 2010, Kt 1000","Dt 1000, Kt 2010","Dt 9220, Kt 1000","Dt 1000, Kt 9220"],correct:0},
+  {q:"Materiallar sotildi, balans qiymati hisobdan chiqarildi. 1000 schyoti?",opts:["Kt 1000, Dt 9220","Dt 1000, Kt 9220","Dt 1000, Kt 4010","Kt 1000, Dt 2010"],correct:0},
+  {q:"Tekinga olingan materiallar kirim qilindi. 1000 schyoti?",opts:["Dt 1000, Kt 9390","Kt 1000, Dt 9390","Dt 1000, Kt 6010","Kt 1000, Dt 4610"],correct:0},
+  {q:"Ustav fondiga hissa sifatida materiallar olindi. 1000 schyoti?",opts:["Kt 1000, Dt 9220","Dt 1000, Kt 6010","Dt 1000, Kt 4610","Dt 9220, Kt 1000"],correct:2},
+  {q:"Materiallar bepul berildi (inventar). 1080 schyoti qaysi tomonda?",opts:["Kt 1080, Dt 9220","Dt 1080, Kt 9220","Dt 1080, Kt 9430","Kt 1080, Dt 9430"],correct:0},
+  {q:"Inventarizatsiyada ortiqcha material aniqlandi. 1000 schyoti?",opts:["Dt 1000, Kt 9390","Kt 1000, Dt 9390","Dt 1000, Kt 5910","Kt 1000, Dt 5910"],correct:0},
+  {q:"Materiallar ustav fondiga hissa sifatida berildi. 1000 schyoti?",opts:["Dt 9220, Kt 1000","Dt 1000, Kt 9220","Dt 0600, Kt 1000","Kt 1000, Dt 4610"],correct:0},
+  {q:"Hisobdor shaxs orqali materiallar sotib olindi. 1000 schyoti?",opts:["Dt 1000, Kt 4790","Kt 1000, Dt 4790","Dt 4790, Kt 1000","Dt 1000, Kt 6010"],correct:0},
+  {q:"Xo'jalik ehtiyojlari uchun materiallar berildi. 1000 schyoti?",opts:["Dt 9420, Kt 1000","Dt 1000, Kt 9420","Dt 2010, Kt 1000","Dt 1000, Kt 2510"],correct:0},
+  {q:"Qarz shartnomasi bilan materiallar berildi. 1000 schyoti?",opts:["Dt 1000, Kt 5830","Kt 1000, Dt 9220","Dt 5830, Kt 1000","Kt 1000, Dt 5830"],correct:1},
+  {q:"Yordamchi ishlab chiqarishga materiallar berildi. 1000 schyoti?",opts:["Dt 2310, Kt 1000","Dt 1000, Kt 2310","Kt 1000, Dt 2010","Dt 2010, Kt 1000"],correct:0},
+  {q:"Materiallar ayirboshlash yo'li bilan olindi. 1000 schyoti?",opts:["Dt 1000, Kt 9220","Kt 1000, Dt 9220","Dt 1000, Kt 6010","Kt 1000, Dt 4010"],correct:0},
+  {q:"Yaroqsiz materiallar hisobdan chiqarildi. 1000 schyoti?",opts:["Kt 1000, Dt 9430","Dt 1000, Kt 9430","Dt 5910, Kt 1000","Kt 1000, Dt 5910"],correct:0},
+  {q:"Umum ishlab chiqarish xarajatlari uchun material berildi. 1000 schyoti?",opts:["Dt 2510, Kt 1000","Dt 1000, Kt 2510","Dt 2010, Kt 1000","Kt 1000, Dt 9430"],correct:0},
+  {q:"Qurilish uchun materiallar berildi (xo'jalik usuli). 1000 schyoti?",opts:["Dt 0810, Kt 1000","Dt 1000, Kt 0810","Dt 2010, Kt 1000","Kt 1000, Dt 2010"],correct:0},
+  {q:"Kamomad aniqlandi, aybdor shaxs topilmadi. 1000 schyoti?",opts:["Dt 5910, Kt 1000","Dt 1000, Kt 5910","Kt 1000, Dt 9430","Dt 9430, Kt 1000"],correct:0},
+  {q:"Materiallar qayta ishlashga berildi. 1070 schyoti?",opts:["Dt 1070, Kt 1010","Kt 1070, Dt 1010","Dt 1010, Kt 1070","Kt 1010, Dt 1070"],correct:0},
+  {q:"Sotishdan tushum aks ettirildi. 9220 schyoti?",opts:["Kt 9220, Dt 4010","Dt 9220, Kt 4010","Dt 4010, Kt 1000","Kt 4010, Dt 1000"],correct:0},
+  {q:"Sotishdan foyda aniqlandi. 9220 schyoti qaysi tomonda?",opts:["Kt 9220, Dt 9430","Dt 9220, Kt 9320","Kt 9220, Dt 9320","Dt 9320, Kt 9220"],correct:2}
+];
+
+let gState={qIdx:0, correct:0, wrong:0, timer:null, timeLeft:15, active:false, answered:false};
+
+function startGame(){
+  ensureAudio();
+  gState={qIdx:0,correct:0,wrong:0,timer:null,timeLeft:15,active:true,answered:false};
+  // shuffle
+  for(let i=gameQuestions.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[gameQuestions[i],gameQuestions[j]]=[gameQuestions[j],gameQuestions[i]]}
+  document.getElementById('game-start-screen').style.display='none';
+  document.getElementById('game-play').style.display='block';
+  document.getElementById('game-result').style.display='none';
+  renderGameQ();
+}
+
+function renderGameQ(){
+  const q=gameQuestions[gState.qIdx];
+  document.getElementById('g-qnum').textContent=gState.qIdx+1;
+  document.getElementById('g-correct').textContent=gState.correct;
+  document.getElementById('g-wrong').textContent=gState.wrong;
+  document.getElementById('g-q-label').textContent='Savol '+(gState.qIdx+1)+' / 20';
+  document.getElementById('g-q-text').textContent=q.q;
+  const optsDiv=document.getElementById('g-opts');
+  // shuffle options
+  let indices=[0,1,2,3];
+  for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[indices[i],indices[j]]=[indices[j],indices[i]]}
+  optsDiv.innerHTML='';
+  indices.forEach(oi=>{
+    const btn=document.createElement('button');
+    btn.className='game-opt';
+    btn.textContent=q.opts[oi];
+    btn.onclick=()=>gameAnswer(oi,btn);
+    optsDiv.appendChild(btn);
+  });
+  gState.timeLeft=15; gState.answered=false;
+  updateTimerDisplay();
+  clearInterval(gState.timer);
+  gState.timer=setInterval(()=>{
+    gState.timeLeft-=0.1;
+    if(gState.timeLeft<=5 && gState.timeLeft>4.9) playTimerWarning();
+    if(gState.timeLeft<=0){
+      clearInterval(gState.timer);
+      if(!gState.answered) gameTimeout();
+    }
+    updateTimerDisplay();
+  },100);
+}
+
+function updateTimerDisplay(){
+  const t=Math.max(0,gState.timeLeft);
+  document.getElementById('g-timer').textContent=Math.ceil(t);
+  const fill=document.getElementById('timer-fill');
+  fill.style.width=(t/15*100)+'%';
+  fill.classList.toggle('warning',t<5);
+}
+
+function gameAnswer(oi,btn){
+  if(gState.answered) return;
+  gState.answered=true;
+  clearInterval(gState.timer);
+  const q=gameQuestions[gState.qIdx];
+  if(oi===q.correct){
+    btn.classList.add('correct');
+    gState.correct++;
+    playCorrectSound();
+    launchFireworks();
+  } else {
+    btn.classList.add('wrong');
+    gState.wrong++;
+    playWrongSound();
+    // highlight correct
+    document.querySelectorAll('.game-opt').forEach(b=>{
+      if(b.textContent===q.opts[q.correct]) b.classList.add('correct');
+    });
+  }
+  setTimeout(()=>{
+    gState.qIdx++;
+    if(gState.qIdx>=20) endGame();
+    else renderGameQ();
+  },1500);
+}
+
+function gameTimeout(){
+  gState.answered=true;
+  gState.wrong++;
+  playWrongSound();
+  const q=gameQuestions[gState.qIdx];
+  document.querySelectorAll('.game-opt').forEach(b=>{
+    if(b.textContent===q.opts[q.correct]) b.classList.add('correct');
+  });
+  setTimeout(()=>{
+    gState.qIdx++;
+    if(gState.qIdx>=20) endGame();
+    else renderGameQ();
+  },1500);
+}
+
+function endGame(){
+  document.getElementById('game-play').style.display='none';
+  const res=document.getElementById('game-result');
+  res.style.display='block';
+  const pct=Math.round(gState.correct/20*100);
+  let emoji='😞', msg='Yana mashq qiling!';
+  if(pct>=90){emoji='🏆';msg='Ajoyib natija!';playVictoryMusic();launchFireworks();setTimeout(launchFireworks,1000)}
+  else if(pct>=70){emoji='😊';msg='Yaxshi natija!';playCorrectSound()}
+  else if(pct>=50){emoji='🤔';msg='Yomon emas, davom eting!'}
+  res.innerHTML=`
+    <div class="game-result">
+      <div style="font-size:60px">${emoji}</div>
+      <div class="score-big">${gState.correct}/20</div>
+      <h2>${msg}</h2>
+      <p style="color:var(--textdim)">To'g'ri: ${gState.correct} · Noto'g'ri: ${gState.wrong} · Ball: ${pct}%</p>
+      <button class="game-start-btn" onclick="startGame()" style="margin-top:20px">🔄 Qayta boshlash</button>
+    </div>`;
+}
+
+// ===================== TESTS =====================
+const test1Data = [
+  {q:"Materiallar qaysi guruhga kiradi?",opts:["Tovar-moddiy zaxiralar","Asosiy vositalar guruhi","Nomoddiy aktivlar guruhi","Moliyaviy investitsiyalar"],correct:0,
+  expl:"Materiallar tovar-moddiy zaxiralar (TMZ) tarkibiga kiradi, 4-son BHMS bo'yicha hisobga olinadi."},
+  {q:"1010 schyotida nima hisobga olinadi?",opts:["Xom ashyo va materiallar","Ehtiyot qismlar hisobi","Qurilish materiallari","Yoqilg'i materiallari"],correct:0,
+  expl:"1010 — Xom ashyo va materiallar schyoti, ishlab chiqarishning moddiy asosini tashkil etadi."},
+  {q:"Materiallar qaysi narxda balansga kiritiladi?",opts:["Tannarx bo'yicha kiritiladi","Bozor narxi bo'yicha","Sotish narxi bo'yicha","Nominal qiymat bo'yicha"],correct:0,
+  expl:"4-son BHMS ga ko'ra materiallar balansga tannarxi bo'yicha kiritiladi."},
+  {q:"FIFO usulida qaysi material avval chiqariladi?",opts:["Birinchi kelgan chiqariladi","Oxirgi kelgan chiqariladi","Eng arzon material chiqadi","Eng qimmat material chiqadi"],correct:0,
+  expl:"FIFO — First In First Out, birinchi kelib tushgan materiallar birinchi hisobdan chiqariladi."},
+  {q:"Transport-tayyorlov xarajatlari nimaga kiradi?",opts:["Materiallar tannarxiga","Davr xarajatlari hisobiga","Moliyaviy xarajatlarga","Soliq to'lovlariga kiradi"],correct:0,
+  expl:"TTX materiallarni xarid qilish bilan bog'liq xarajat bo'lib, ularning tannarxiga kiritiladi."},
+  {q:"Kirim orderi qachon rasmiylashtiriladi?",opts:["Materiallar kelganda yoziladi","Materiallar sotilganda","Materiallar ishlatilganda","Inventarizatsiya paytida"],correct:0,
+  expl:"Kirim orderi materiallar omborga qabul qilinganda rasmiylashtiriladi."},
+  {q:"1610 schyotida nima aks etadi?",opts:["Materiallar qiymat farqi","Tayyor mahsulot qiymati","Ishlab chiqarish xarajati","Yetkazib beruvchi qarzi"],correct:0,
+  expl:"1610 — materiallarning hisob narxi bilan haqiqiy tannarxi orasidagi farqni hisobga oladi."},
+  {q:"Limit-zabor kartasi nima uchun kerak?",opts:["Materiallarni limitda berish","Materiallarni xarid qilish","Materiallarni inventarizatsiya","Materiallarni hisobdan chiqarish"],correct:0,
+  expl:"Limit-zabor kartasi ishlab chiqarishga materiallarni muntazam berish va limitni nazorat qilish uchun ishlatiladi."},
+  {q:"Materiallar sotilganda qaysi schyot ishlatiladi?",opts:["9220 schyoti ishlatiladi","2010 schyoti ishlatiladi","6010 schyoti ishlatiladi","4610 schyoti ishlatiladi"],correct:0,
+  expl:"Materiallar sotilganda 9220 — Boshqa aktivlarning chiqib ketishi schyoti ishlatiladi."},
+  {q:"Inventarizatsiyada ortiqcha qayerga yoziladi?",opts:["Boshqa daromadga yoziladi","Ustav fondiga kiritiladi","Ishlab chiqarishga yoziladi","Davr xarajatiga yoziladi"],correct:0,
+  expl:"Inventarizatsiyada topilgan ortiqcha materiallar boshqa daromad (9390 schyoti) sifatida kirim qilinadi."}
+];
+
+const test2Data = [
+  {q:"Xaridor materiallarni QQS bilan kirim qildi. Bu yerda nima noto'g'ri?",opts:["QQS tannarxga kiritilmasligi","QQS alohida hisoblanishi","Xaridor QQS to'lamasligi","Materiallar kreditlanishi"],correct:0,
+  expl:"QQS to'lovchi korxona materiallar tannarxiga QQSni kiritmasligi kerak, u 4410 schyotida alohida hisobga olinadi."},
+  {q:"Korxona materiallarni kirim ordersiz qabul qildi. Nima yetishmayapti?",opts:["Kirim orderi yetishmaydi","Chiqim orderi yetishmaydi","Yukxat hujjati yetishmaydi","Faktura hujjati yetishmaydi"],correct:0,
+  expl:"Materiallar omborga qabul qilinganda kirim orderi rasmiylashtirilishi shart — bu boshlang'ich hujjat."},
+  {q:"Buxgalter materiallarni Dt 2010 — Kt 6010 bilan kirim qildi. Nima noto'g'ri?",opts:["1000 schyoti ishlatilmagan","6010 schyoti noto'g'ri","2010 schyoti to'g'ri yozilgan","Provodka to'liq to'g'ri"],correct:0,
+  expl:"Materiallar avval 1000 schyotiga kirim qilinadi, keyin ishlab chiqarishga berilganda 2010 ga o'tkaziladi."},
+  {q:"Materiallar FIFO usulida baholandi, lekin aralash chiqarildi. Qanday tuzatiladi?",opts:["Birinchi kelgandan boshlash","Oxirgi kelgandan boshlash","O'rtacha narx qo'llash","Bozor narxi qo'llash kerak"],correct:0,
+  expl:"FIFO usulida avval birinchi kelib tushgan materiallar tannarxi bo'yicha hisobdan chiqarilishi kerak."},
+  {q:"Korxona TTXni davr xarajatiga yozdi. Quyidagilarning qaysi biri to'g'ri emas?",opts:["TTX tannarxga kiritilishi","TTX daromadga kiritilishi","TTX kredit yozilishi","TTX debet yozilishi kerak"],correct:1,
+  expl:"TTX materiallarning tannarxiga kiritiladi yoki 1510 schyotida alohida hisobga olinadi, daromadga emas."},
+  {q:"Bepul berilgan materiallarga QQS hisoblanmadi. Nima noto'g'ri?",opts:["QQS hisoblanishi shart edi","QQS hisoblanmasligi to'g'ri","Faqat foyda bo'lsa kerak","Faqat zarar bo'lsa kerak"],correct:0,
+  expl:"Bepul berish iqtisodiy jihatdan o'zini oqlamasa, QQS hisoblanishi shart (SK 239-modda)."},
+  {q:"Omborchi materiallarni og'zaki buyruq bilan berdi. Nima noto'g'ri?",opts:["Hujjatsiz berish taqiqlangan","Og'zaki buyruq yetarli","Omborchi huquqi bor edi","Faqat kirim talab qilinadi"],correct:0,
+  expl:"Materiallar faqat rasmiy hujjatlar (talabnoma, yukxat, limit-zabor kartasi) asosida beriladi, og'zaki buyruq asos bo'lmaydi."},
+  {q:"Kamomad topildi, lekin aybdor aniqlanmadi. Qanday yoziladi?",opts:["Dt 9430, Kt 5910 yoziladi","Dt 4730, Kt 5910 yoziladi","Dt 1000, Kt 5910 yoziladi","Dt 5910, Kt 9430 yoziladi"],correct:0,
+  expl:"Aybdor topilmaganda kamomad zarar sifatida Dt 9430 — Kt 5910 provodkasi bilan hisobdan chiqariladi."},
+  {q:"Materiallar ishlab chiqarishga berildi, lekin hujjat tuzilmadi. Nima yetishmayapti?",opts:["Chiqim hujjati yetishmaydi","Kirim hujjati yetishmaydi","Shartnoma yetishmaydi","Faktura hujjati yetishmaydi"],correct:0,
+  expl:"Ishlab chiqarishga berish talabnoma yoki limit-zabor kartasi bilan rasmiylashtirilishi shart."},
+  {q:"Korxona materiallar hisobini hisob narxlarida yuritadi, lekin 1610 schyotini ishlatmaydi. Nima noto'g'ri?",opts:["1610 schyoti ishlatilishi","1510 schyoti ishlatilishi","9220 schyoti ishlatilishi","4410 schyoti ishlatilishi"],correct:0,
+  expl:"Hisob narxlarida yuritilganda 1610 schyotida haqiqiy tannarx bilan hisob narxi orasidagi farq albatta aks ettirilishi kerak."}
+];
+
+const test3Data = [
+  {q:"Yetkazib beruvchidan materiallar olindi. Qaysi provodka to'g'ri?",opts:["Dt 1000, Kt 6010 yoziladi","Dt 6010, Kt 1000 yoziladi","Dt 2010, Kt 6010 yoziladi","Dt 1000, Kt 4010 yoziladi"],correct:0,
+  expl:"Materiallar xarid qilinganda Dt 1000 — Kt 6010 provodkasi yoziladi."},
+  {q:"Asosiy ishlab chiqarishga materiallar berildi. Qaysi provodka?",opts:["Dt 2010, Kt 1000 yoziladi","Dt 1000, Kt 2010 yoziladi","Dt 2510, Kt 1000 yoziladi","Dt 9220, Kt 1000 yoziladi"],correct:0,
+  expl:"Asosiy ishlab chiqarishga berish: Dt 2010 — Kt 1000."},
+  {q:"Materiallar sotildi, QQS hisoblandi. Qaysi provodka to'g'ri?",opts:["Dt 4010, Kt 6410 yoziladi","Dt 6410, Kt 4010 yoziladi","Dt 9220, Kt 6410 yoziladi","Dt 6010, Kt 6410 yoziladi"],correct:0,
+  expl:"Sotishda QQS hisoblanganda Dt 4010 — Kt 6410 provodkasi yoziladi."},
+  {q:"Materiallar bepul berildi (balans qiymati). Qaysi provodka?",opts:["Dt 9220, Kt 1080 yoziladi","Dt 1080, Kt 9220 yoziladi","Dt 9430, Kt 1080 yoziladi","Dt 1080, Kt 9430 yoziladi"],correct:0,
+  expl:"Bepul berish: Dt 9220 — Kt 1080 (inventar balans qiymati hisobdan chiqariladi)."},
+  {q:"Ustav fondiga hissa sifatida materiallar berildi. Hissa provodkasi?",opts:["Dt 0600, Kt 9220 yoziladi","Dt 9220, Kt 0600 yoziladi","Dt 1000, Kt 0600 yoziladi","Dt 0600, Kt 1000 yoziladi"],correct:0,
+  expl:"Ustav fondiga hissa: Dt 0600 — Kt 9220, muassislar belgilagan qiymatda."},
+  {q:"Materiallar qarz shartnomasi bo'yicha berildi. Qarz provodkasi?",opts:["Dt 5830, Kt 9220 yoziladi","Dt 9220, Kt 5830 yoziladi","Dt 5830, Kt 1000 yoziladi","Dt 1000, Kt 5830 yoziladi"],correct:0,
+  expl:"Qarz shartnomasi bilan berish: Dt 5830 — Kt 9220 (qisqa muddatli qarz aks etadi)."},
+  {q:"Materiallarni sotishdan foyda aniqlandi. Qaysi provodka?",opts:["Dt 9220, Kt 9320 yoziladi","Dt 9320, Kt 9220 yoziladi","Dt 9430, Kt 9220 yoziladi","Dt 9220, Kt 9430 yoziladi"],correct:0,
+  expl:"Sotishdan foyda: Dt 9220 — Kt 9320 (Boshqa aktivlar chiqishidan foyda)."},
+  {q:"Aybdor shaxsdan kamomad undirildi. Qaysi provodka?",opts:["Dt 4730, Kt 5910 yoziladi","Dt 5910, Kt 4730 yoziladi","Dt 9430, Kt 5910 yoziladi","Dt 5910, Kt 9430 yoziladi"],correct:0,
+  expl:"Aybdor shaxsdan undirish: Dt 4730 — Kt 5910."},
+  {q:"Tekinga materiallar olindi va kirim qilindi. Qaysi provodka?",opts:["Dt 1000, Kt 9390 yoziladi","Dt 9390, Kt 1000 yoziladi","Dt 1000, Kt 6010 yoziladi","Dt 1000, Kt 8510 yoziladi"],correct:0,
+  expl:"Tekinga olish: Dt 1000 — Kt 9390 (boshqa operatsion daromad)."},
+  {q:"Materiallar bepul berildi, zarar aks ettirildi. Qaysi provodka?",opts:["Dt 9430, Kt 9220 yoziladi","Dt 9220, Kt 9430 yoziladi","Dt 9430, Kt 1000 yoziladi","Dt 1000, Kt 9430 yoziladi"],correct:0,
+  expl:"Bepul berishdan zarar: Dt 9430 — Kt 9220."}
+];
+
+function renderTest(testId, data){
+  const area = document.getElementById(testId+'-area');
+  let html='';
+  // Shuffle question options while tracking correct
+  const shuffled = data.map((q,qi)=>{
+    let indices=[0,1,2,3];
+    for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[indices[i],indices[j]]=[indices[j],indices[i]]}
+    const newCorrect = indices.indexOf(q.correct);
+    const newOpts = indices.map(i=>q.opts[i]);
+    return {...q, opts:newOpts, correct:newCorrect, origIdx:qi};
+  });
+  // Store shuffled data
+  window[testId+'Shuffled'] = shuffled;
+
+  shuffled.forEach((q,qi)=>{
+    html+=`<div class="test-q" id="${testId}-q${qi}">
+      <span class="q-label">${qi+1}-savol</span>
+      <h4>${q.q}</h4>
+      <div class="test-opts">`;
+    q.opts.forEach((o,oi)=>{
+      html+=`<label class="test-opt" onclick="selectOpt('${testId}',${qi},${oi},this)">
+        <span class="radio"></span><span>${o}</span>
+        <input type="radio" name="${testId}_q${qi}" value="${oi}">
+      </label>`;
+    });
+    html+=`</div></div>`;
+  });
+  area.innerHTML=html;
+}
+
+function selectOpt(testId,qi,oi,el){
+  const q=document.getElementById(testId+'-q'+qi);
+  q.querySelectorAll('.test-opt').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  el.querySelector('input').checked=true;
+}
+
+function checkTest(testId){
+  const data = window[testId+'Shuffled'];
+  let correct=0, total=data.length;
+  let details=[];
+  data.forEach((q,qi)=>{
+    const qEl=document.getElementById(testId+'-q'+qi);
+    const sel=qEl.querySelector('input:checked');
+    const selVal=sel?parseInt(sel.value):-1;
+    qEl.querySelectorAll('.test-opt').forEach((o,oi)=>{
+      o.classList.remove('correct-show','wrong-show');
+      if(oi===q.correct) o.classList.add('correct-show');
+      if(selVal===oi && oi!==q.correct) o.classList.add('wrong-show');
+    });
+    if(selVal===q.correct){correct++;details.push({qi,ok:true,q:q.q,expl:q.expl})}
+    else details.push({qi,ok:false,q:q.q,expl:q.expl,userAns:selVal>=0?q.opts[selVal]:'Javob berilmagan',correctAns:q.opts[q.correct]});
+  });
+  const pct=Math.round(correct/total*100);
+  let resHtml=`<div class="test-result-box">
+    <h3>${correct}/${total} to'g'ri (${pct}%)</h3>
+    <p style="color:var(--textdim)">${pct>=80?'Ajoyib!':pct>=60?'Yaxshi natija!':'Yana takrorlang!'}</p></div>`;
+  // Show wrong answers analysis
+  const wrongs=details.filter(d=>!d.ok);
+  if(wrongs.length>0){
+    resHtml+=`<div style="margin-top:16px"><h3 style="color:var(--accent3);margin-bottom:12px">❌ Noto'g'ri javoblar tahlili:</h3>`;
+    wrongs.forEach(w=>{
+      resHtml+=`<div class="explanation" style="margin-bottom:10px;border-left-color:var(--accent3)">
+        <b>${w.qi+1}-savol:</b> ${w.q}<br>
+        <span style="color:var(--red)">Sizning javobingiz: ${w.userAns}</span><br>
+        <span style="color:var(--green)">To'g'ri javob: ${w.correctAns}</span><br>
+        <span style="color:var(--textdim)">${w.expl}</span>
+      </div>`;
+    });
+    resHtml+=`</div>`;
+  }
+  if(correct===total){playVictoryMusic();launchFireworks()}
+  else if(correct>=total*0.7) playCorrectSound();
+  document.getElementById(testId+'-result').innerHTML=resHtml;
+  document.getElementById(testId+'-result').scrollIntoView({behavior:'smooth'});
+}
+
+// Initialize tests
+renderTest('test1', test1Data);
+renderTest('test2', test2Data);
+renderTest('test3', test3Data);
+</script>
+</body>
+</html>
